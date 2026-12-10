@@ -2,7 +2,7 @@ substitutions:
   led_status_brightness: 100%
 
 script:
-  # Single white pulse when device boots
+  # Single white pulse when device boots, then wait for Wi-Fi connection or provisioning
   - id: led_boot
     mode: single
     then:
@@ -15,6 +15,45 @@ script:
       - light.turn_off:
           id: ${led_id}
           transition_length: 2s
+      - wait_until:
+          condition:
+            wifi.connected:
+          timeout: 10s
+      - if:
+          condition:
+            wifi.connected:
+          then:
+            - script.execute: led_wifi_connected
+          else:
+            - script.execute: led_provisioning
+
+  # Single green pulse when Wi-Fi is connected
+  - id: led_wifi_connected
+    mode: single
+    then:
+      - light.turn_on:
+          id: ${led_id}
+          color: green
+          brightness: ${led_status_brightness}
+          transition_length: 1s
+      - delay: 1s
+      - light.turn_off:
+          id: ${led_id}
+          transition_length: 1s
+
+  # Amber pulse for provisioning
+  - id: led_provisioning
+    mode: single
+    then:
+      - light.turn_on:
+          id: ${led_id}
+          color: 0xFFB700
+          brightness: ${led_status_brightness}
+          effect: Pulse Slow
+      - wait_until:
+          condition:
+            wifi.connected:
+      - script.execute: led_wifi_connected
 
   # Set LED to purple when OTA starts
   # Call loop() to ensure color is set since main loop is blocked
