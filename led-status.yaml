@@ -47,7 +47,8 @@ script:
     then:
       - light.turn_on:
           id: ${led_id}
-          color: 0xFFB700
+          # color: 0xFFB700
+          color: 0x0000FF
           brightness: ${led_status_brightness}
           effect: Pulse Slow
       - wait_until:
