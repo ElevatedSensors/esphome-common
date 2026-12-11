@@ -14,12 +14,13 @@ light:
     num_leds: 3
     chipset: WS2812
     default_transition_length: ${led_default_transition_length}
-    gamma_correct: 1.0
+    #gamma_correct: 1.0
     effects:
       - pulse:
           name: Pulse Slow
           transition_length: 1.5s
           update_interval: 1.5s
+          min_brightness: 10%
       - pulse:
           name: Pulse Medium
           transition_length: 1s
