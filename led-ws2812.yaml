@@ -4,7 +4,7 @@ substitutions:
   led_name: LED
   led_channel_colors: GRB
   led_default_transition_length: 750ms
-  led_pulse_min_brightness: 25%
+  led_pulse_min_brightness: 35%
 
 light:
   - platform: esp32_rmt_led_strip
