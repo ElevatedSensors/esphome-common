@@ -14,6 +14,7 @@ light:
     num_leds: 3
     chipset: WS2812
     default_transition_length: ${led_default_transition_length}
+    gamma_correct: 1.0
     effects:
       - pulse:
           name: Pulse Slow
