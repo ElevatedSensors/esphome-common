@@ -22,15 +22,14 @@ sensor:
       name: ${ambient_light_name}
       id: ${ambient_light_id}
       filters:
-        # The onboard LED sits next to the sensor, so a lit LED makes the lux reading useless.
+        # If the LED is on, return NAN to show Unknown.
         - lambda: |-
             if (id(${ambient_light_led_blanking_id}).current_values.is_on()) {
-              return NAN;  // Home Assistant shows Unknown while the LED would skew the reading
+              return NAN;
             }
             return x;
         # Publish if any of these pass: Unknown/lux edge, meaningful change, or max interval.
         - or:
-            # Publish Unknown/lux transition immediately
             - lambda: |-
                 static bool last_unknown = false;
                 const bool unknown = std::isnan(x);
