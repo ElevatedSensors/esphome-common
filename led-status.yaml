@@ -6,16 +6,17 @@ script:
   - id: led_boot
     mode: single
     then:
-      - light.turn_on:
+      - light.turn_on:   # Fade up white
           id: ${led_id}
           color: white
           brightness: ${led_status_brightness}
           transition_length: 2s
-      - delay: 2.2s
-      - light.turn_off:
+      - delay: 2.2s       # Wait for fade up
+      - light.turn_off:   # Fade down
           id: ${led_id}
           transition_length: 2s
-      - wait_until:
+      - delay: 2.2s       # Wait for fade down
+      - wait_until:       # Wait for Wi-Fi connection or timeout
           condition:
             wifi.connected:
           timeout: 10s
@@ -31,15 +32,16 @@ script:
   - id: led_wifi_connected
     mode: single
     then:
-      - light.turn_on:
+      - light.turn_on:    # Fade up green
           id: ${led_id}
           color: green
           brightness: ${led_status_brightness}
           transition_length: 1s
-      - delay: 1s
-      - light.turn_off:
+      - delay: 1.2s       # Wait for fade up
+      - light.turn_off:   # Fade down
           id: ${led_id}
           transition_length: 1s
+      - delay: 1.2s       # Wait for fade down
 
   # Amber pulse for provisioning
   - id: led_provisioning
@@ -50,14 +52,17 @@ script:
           color: 0xFFB300
           brightness: ${led_status_brightness}
           transition_length: 1.5s
+      - delay: 1.7s
       - light.turn_on:    # Then start pulse effect
           id: ${led_id}
-          color: 0xFFB300
-          brightness: ${led_status_brightness}
           effect: Pulse Slow
-      - wait_until:
+      - wait_until:       # Wait for Wi-Fi connection
           condition:
             wifi.connected:
+      - light.turn_off:    # Fade down
+          id: ${led_id}
+          transition_length: 1.5s
+      - delay: 1.7s       # Wait for fade up
       - script.execute: led_wifi_connected
 
   # Set LED to purple when OTA starts
