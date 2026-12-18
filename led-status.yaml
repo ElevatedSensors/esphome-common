@@ -50,6 +50,11 @@ script:
           id: ${led_id}
           transition_length: 1s
       - delay: 1.2s       # Wait for fade down
+      - light.control:    # Restore stock color
+          id: ${led_id}
+          color: white
+          brightness: ${led_status_brightness}
+          transition_length: 0s
 
   # Amber pulse for provisioning
   - id: led_provisioning
