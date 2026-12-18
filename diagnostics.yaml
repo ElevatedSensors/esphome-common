@@ -21,6 +21,9 @@ binary_sensor:
       - delayed_on: 10s
     on_press:
       then:
+        # Devices with a status LED replace this stub via !extend.
+        - script.execute: led_factory_reset
+        - script.wait: led_factory_reset
         - button.press: ${factory_reset_id}
 
   - platform: status
@@ -58,3 +61,10 @@ sensor:
     type: seconds
     id: ${uptime_id}
     name: Uptime
+
+# Default no-op so devices without a status LED can still factory reset.
+# LED devices override this script to show a success indication first.
+script:
+  - id: led_factory_reset
+    then:
+      - delay: 0ms

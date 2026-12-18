@@ -1,6 +1,14 @@
 substitutions:
   led_status_brightness: 100%
 
+esphome:
+  # Start led_boot after everything is initialized, otherwise light fade stutters
+  on_boot:
+    - priority: -100
+      then:
+        - delay: 5s
+        - script.execute: led_boot
+
 script:
   # Single white pulse when device boots, then wait for Wi-Fi connection or provisioning
   - id: led_boot
@@ -78,10 +86,15 @@ script:
       - lambda: |-
           id(${led_id}).loop();
 
-esphome:
-  # After everything is initialized, otherwise light fade stutters
-  on_boot:
-    - priority: -100
-      then:
-        - delay: 5s
-        - script.execute: led_boot
+  # Quick red blink to indicate factory reset.
+  - id: !extend led_factory_reset
+    then:
+      - light.turn_on:
+          id: ${led_id}
+          color: red
+          brightness: ${led_status_brightness}
+          transition_length: 0s
+      - delay: 500ms
+      - light.turn_off:
+          id: ${led_id}
+          transition_length: 0s
