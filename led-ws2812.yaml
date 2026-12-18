@@ -5,6 +5,7 @@ substitutions:
   led_channel_colors: GRB
   led_default_transition_length: 750ms
   led_pulse_min_brightness: 35%
+  led_num_leds: 1
 
 light:
   - platform: esp32_rmt_led_strip
@@ -12,7 +13,7 @@ light:
     id: ${led_id}
     channel_colors: ${led_channel_colors}
     pin: ${led_data_pin}
-    num_leds: 3
+    num_leds: ${led_num_leds}
     chipset: WS2812
     default_transition_length: ${led_default_transition_length}
     effects:
