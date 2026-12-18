@@ -4,25 +4,40 @@ substitutions:
   ambient_light_id: ambient_light
   ambient_light_name: Ambient Light
   ambient_light_glass_attenuation_factor: 1
+  ambient_light_led_blanking_id: led
+  ambient_light_reporting_delta: 15%
+  ambient_light_reporting_interval_max: 180s
+  ambient_light_update_interval: 1s
 sensor:
   - platform: ltr_als_ps
     i2c_id: ${ambient_light_i2c_bus_id}
     address: ${ambient_light_i2c_address}
     type: ALS
     glass_attenuation_factor: ${ambient_light_glass_attenuation_factor}
-    auto_mode: false
-    gain: 48X
-    integration_time: 400ms
-    update_interval: 5s
+    auto_mode: false  # Auto mode is very chatty
+    gain: 8X  # Use fixed ranging for 0.125 lux to 8k lux
+    integration_time: 400ms # Longer integration time for better noise reduction
+    update_interval: ${ambient_light_update_interval}
     ambient_light:
       name: ${ambient_light_name}
       id: ${ambient_light_id}
-      #filters:
-      #  - delta: 5%
-      #  - heartbeat: 180s
-#        - lambda: |-
-#            if (id(onboard_led).current_values.is_on()) {
-#              return NAN; // Display 'Unknown' when onboard LED is on
-#            } else {
-#              return x;
-#            }
+      filters:
+        # The onboard LED sits next to the sensor, so a lit LED makes the lux reading useless.
+        - lambda: |-
+            if (id(${ambient_light_led_blanking_id}).current_values.is_on()) {
+              return NAN;  // Home Assistant shows Unknown while the LED would skew the reading
+            }
+            return x;
+        # Publish if any of these pass: Unknown/lux edge, meaningful change, or max interval.
+        - or:
+            # Publish Unknown/lux transition immediately
+            - lambda: |-
+                static bool last_unknown = false;
+                const bool unknown = std::isnan(x);
+                if (unknown != last_unknown) {
+                  last_unknown = unknown;
+                  return x;  // Publish the Unknown/lux transition immediately
+                }
+                return {};  // Same state as last sample; let delta/throttle decide
+            - delta: ${ambient_light_reporting_delta}
+            - throttle: ${ambient_light_reporting_interval_max}
