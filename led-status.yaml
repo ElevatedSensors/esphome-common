@@ -62,7 +62,7 @@ script:
       - light.turn_off:    # Fade down
           id: ${led_id}
           transition_length: 1.5s
-      - delay: 1.7s       # Wait for fade up
+      - delay: 1.7s       # Wait for fade down
       - script.execute: led_wifi_connected
 
   # Set LED to purple when OTA starts
