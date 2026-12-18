@@ -45,10 +45,14 @@ script:
   - id: led_provisioning
     mode: single
     then:
-      - light.turn_on:
+      - light.turn_on:    # Fade up first
           id: ${led_id}
-          # color: 0xFFB700
-          color: 0x0000FF
+          color: 0xFFB300
+          brightness: ${led_status_brightness}
+          transition_length: 1.5s
+      - light.turn_on:    # Then start pulse effect
+          id: ${led_id}
+          color: 0xFFB300
           brightness: ${led_status_brightness}
           effect: Pulse Slow
       - wait_until:
