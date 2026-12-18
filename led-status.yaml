@@ -11,7 +11,7 @@ script:
           color: white
           brightness: ${led_status_brightness}
           transition_length: 2s
-      - delay: 2s
+      - delay: 2.2s
       - light.turn_off:
           id: ${led_id}
           transition_length: 2s
@@ -70,8 +70,9 @@ script:
           id(${led_id}).loop();
 
 esphome:
-  # After the LED is initialized, before Wi-Fi starts.
+  # After everything is initialized, otherwise light fade stutters
   on_boot:
-    - priority: 600
+    - priority: -100
       then:
+        - delay: 5s
         - script.execute: led_boot
